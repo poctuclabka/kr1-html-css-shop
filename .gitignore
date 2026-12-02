@@ -4,9 +4,13 @@ Thumbs.db
 *.log
 *.tmp
 *.temp
+*.local
 .env
 .env.*
 
 node_modules/
+dist/
 .npm-cache/
+.vite/
 screenshots/
+qa/
