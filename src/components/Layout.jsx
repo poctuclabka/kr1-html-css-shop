@@ -3,6 +3,7 @@ import Footer from './Footer.jsx';
 import Header from './Header.jsx';
 import ToastStack from './ToastStack.jsx';
 import ScrollTopButton from './ScrollTopButton.jsx';
+import ChatWidget from './ChatWidget.jsx';
 
 export default function Layout() {
   return (
@@ -13,6 +14,7 @@ export default function Layout() {
       </main>
       <Footer />
       <ScrollTopButton />
+      <ChatWidget />
       <ToastStack />
     </>
   );

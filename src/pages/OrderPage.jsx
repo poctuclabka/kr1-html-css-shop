@@ -27,10 +27,22 @@ export default function OrderPage() {
     deliveryInfo,
     setCity,
     setMethod,
-    clearCart,
+    placeOrder,
     showToast,
+    promoCode,
+    promoDiscount,
+    bonusUsed,
+    bonusEarned,
+    profile,
   } = useShop();
-  const [form, setForm] = useState({ ...initialForm, city: delivery.city, method: delivery.method });
+  const [form, setForm] = useState({
+    ...initialForm,
+    name: profile.name || '',
+    phone: profile.phone || '',
+    email: profile.email || '',
+    city: delivery.city,
+    method: delivery.method,
+  });
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState(null);
   const successRef = useRef(null);
@@ -105,15 +117,22 @@ export default function OrderPage() {
       showToast('Проверьте выделенные поля', 'danger');
       return;
     }
-    const number = `LHP-${String(Math.floor(100000 + Math.random() * 900000))}`;
+    const order = placeOrder({
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      email: form.email.trim(),
+      address: form.address.trim(),
+      date: form.date,
+      time: form.time,
+      payment: form.payment,
+      comment: form.comment.trim(),
+    });
     setSuccess({
-      number,
+      ...order,
       count: cartCount,
-      total,
       method: deliveryInfo.method.label,
     });
-    clearCart();
-    showToast(`Заказ ${number} принят`);
+    showToast(`Заказ ${order.number} принят`);
   };
 
   if (success) {
@@ -137,6 +156,12 @@ export default function OrderPage() {
             {success.method}.
           </p>
           <div className="summary-row"><span>Товаров</span><strong>{success.count}</strong></div>
+          {success.bonusEarned > 0 && (
+            <div className="summary-row">
+              <span>Начислено бонусов</span>
+              <strong>+{formatPrice(success.bonusEarned)}</strong>
+            </div>
+          )}
           <div className="summary-row summary-row--total"><span>К оплате</span><strong>{formatPrice(success.total)}</strong></div>
           <div className="d-flex flex-wrap gap-2 mt-3">
             <Link className="btn btn-primary" to="/catalog">Продолжить покупки</Link>
@@ -387,8 +412,23 @@ export default function OrderPage() {
               ))}
             </ul>
             <div className="summary-row"><span>Товары ({cartCount})</span><strong>{formatPrice(subtotal)}</strong></div>
+            {promoDiscount > 0 && (
+              <div className="summary-row summary-row--discount">
+                <span>Промокод {promoCode}</span>
+                <strong>−{formatPrice(promoDiscount)}</strong>
+              </div>
+            )}
+            {bonusUsed > 0 && (
+              <div className="summary-row summary-row--discount">
+                <span>Бонусы</span>
+                <strong>−{formatPrice(bonusUsed)}</strong>
+              </div>
+            )}
             <div className="summary-row"><span>Доставка</span><strong>{deliveryInfo.cost === 0 ? 'Бесплатно' : formatPrice(deliveryInfo.cost)}</strong></div>
             <div className="summary-row summary-row--total"><span>К оплате</span><strong>{formatPrice(total)}</strong></div>
+            {bonusEarned > 0 && (
+              <p className="summary-note">За этот заказ начислим {formatPrice(bonusEarned)} бонусов.</p>
+            )}
             <p className="summary-note">Цена и состав заказа фиксируются после подтверждения менеджером.</p>
             <Link className="btn btn-outline-secondary w-100 mt-2" to="/cart">Изменить корзину</Link>
           </div>

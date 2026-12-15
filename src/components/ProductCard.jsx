@@ -3,10 +3,11 @@ import { formatPrice, imageUrl, productBadge, discountLabel } from '../data/site
 import { useShop } from '../context/ShopContext.jsx';
 
 export default function ProductCard({ product, columnClass = 'col-12 col-sm-6 col-xl-4' }) {
-  const { addToCart } = useShop();
+  const { addToCart, favorites, toggleFavorite } = useShop();
   if (!product) return null;
   const badge = productBadge(product);
   const discount = discountLabel(product);
+  const isFavorite = favorites.includes(product.slug);
 
   return (
     <div className={columnClass}>
@@ -26,6 +27,16 @@ export default function ProductCard({ product, columnClass = 'col-12 col-sm-6 co
           </div>
           {!product.inStock && <span className="product-card__out">Нет в наличии</span>}
         </Link>
+        <button
+          type="button"
+          className={`product-card__favorite${isFavorite ? ' is-active' : ''}`}
+          aria-pressed={isFavorite}
+          aria-label={isFavorite ? `Убрать «${product.name}» из избранного` : `Добавить «${product.name}» в избранное`}
+          title={isFavorite ? 'Убрать из избранного' : 'В избранное'}
+          onClick={() => toggleFavorite(product.slug)}
+        >
+          <span aria-hidden="true">{isFavorite ? '♥' : '♡'}</span>
+        </button>
         <div className="product-card__body">
           <div className="product-card__meta">
             <span>{product.category}</span>

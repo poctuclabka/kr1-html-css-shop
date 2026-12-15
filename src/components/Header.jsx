@@ -6,7 +6,7 @@ const pawPath =
   'M16 28c-4 0-8-2-8-6 0-2 2-4 4-4 1 0 2 1 3 1s2-1 3-1c2 0 4 2 4 4 0 4-4 6-8 6zM8 14c-1.5 0-3-1.5-3-3s1.5-3 3-3 3 1.5 3 3-1.5 3-3 3zm16 0c-1.5 0-3-1.5-3-3s1.5-3 3-3 3 1.5 3 3-1.5 3-3 3zm-8-4c-1.5 0-3-1.5-3-3s1.5-3 3-3 3 1.5 3 3-1.5 3-3 3z';
 
 export default function Header() {
-  const { cartCount, theme, toggleTheme } = useShop();
+  const { cartCount, theme, toggleTheme, favorites } = useShop();
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const headerRef = useRef(null);
@@ -68,6 +68,17 @@ export default function Header() {
                 <span className="cart-link__text">Корзина</span>
                 {cartCount > 0 && <span className="cart-link__count">{cartCount}</span>}
               </Link>
+              <Link className="header-icon-link" to="/favorites" title="Избранное">
+                <span aria-hidden="true">♡</span>
+                <span className="visually-hidden">
+                  Избранное{favorites.length ? `, товаров: ${favorites.length}` : ''}
+                </span>
+                {favorites.length > 0 && <span className="header-icon-count">{favorites.length}</span>}
+              </Link>
+              <Link className="header-icon-link" to="/account" title="Личный кабинет">
+                <span aria-hidden="true">👤</span>
+                <span className="visually-hidden">Личный кабинет</span>
+              </Link>
               <button
                 type="button"
                 className="theme-toggle"
@@ -112,6 +123,16 @@ export default function Header() {
               <li className="nav-item">
                 <NavLink className="nav-link" to="/contacts">
                   Контакты
+                </NavLink>
+              </li>
+              <li className="nav-item d-lg-none">
+                <NavLink className="nav-link" to="/favorites">
+                  Избранное{favorites.length > 0 ? ` (${favorites.length})` : ''}
+                </NavLink>
+              </li>
+              <li className="nav-item d-lg-none">
+                <NavLink className="nav-link" to="/account">
+                  Личный кабинет
                 </NavLink>
               </li>
             </ul>

@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CITIES, METHODS, useShop } from '../context/ShopContext.jsx';
+import { CITIES, METHODS, PROMO_CODES, useShop } from '../context/ShopContext.jsx';
 import { formatPrice, imageUrl, productsLabel } from '../data/site.js';
 
 export default function CartPage() {
@@ -15,7 +16,24 @@ export default function CartPage() {
     updateQuantity,
     removeFromCart,
     clearCart,
+    promo,
+    promoCode,
+    promoDiscount,
+    applyPromo,
+    removePromo,
+    useBonuses,
+    toggleBonuses,
+    bonusBalance,
+    bonusUsed,
+    maxBonus,
+    bonusEarned,
   } = useShop();
+  const [promoInput, setPromoInput] = useState('');
+
+  const submitPromo = (event) => {
+    event.preventDefault();
+    if (applyPromo(promoInput)) setPromoInput('');
+  };
 
   if (!cart.length) {
     return (
@@ -133,6 +151,18 @@ export default function CartPage() {
                 <span>Товары ({cartCount})</span>
                 <strong>{formatPrice(subtotal)}</strong>
               </div>
+              {promoDiscount > 0 && (
+                <div className="summary-row summary-row--discount">
+                  <span>Промокод {promoCode}</span>
+                  <strong>−{formatPrice(promoDiscount)}</strong>
+                </div>
+              )}
+              {bonusUsed > 0 && (
+                <div className="summary-row summary-row--discount">
+                  <span>Бонусы</span>
+                  <strong>−{formatPrice(bonusUsed)}</strong>
+                </div>
+              )}
               <div className="summary-row">
                 <span>Доставка</span>
                 <strong>{deliveryInfo.cost === 0 ? 'Бесплатно' : formatPrice(deliveryInfo.cost)}</strong>
@@ -148,6 +178,57 @@ export default function CartPage() {
                     ? `До бесплатной доставки — ${formatPrice(deliveryInfo.remaining)}`
                     : 'Стоимость доставки рассчитывается по тарифу города'}
               </div>
+              <div className="promo-box">
+                <form onSubmit={submitPromo} noValidate>
+                  <label className="form-label" htmlFor="promo-code">Промокод</label>
+                  <div className="input-group">
+                    <input
+                      id="promo-code"
+                      className="form-control"
+                      value={promoInput}
+                      onChange={(event) => setPromoInput(event.target.value)}
+                      placeholder="Например, LAPKI10"
+                      autoComplete="off"
+                    />
+                    <button type="submit" className="btn btn-outline-primary">Применить</button>
+                  </div>
+                </form>
+                {promoCode && (
+                  <div className="promo-applied">
+                    <span>
+                      {promoDiscount > 0
+                        ? `Промокод ${promoCode} применён`
+                        : `Промокод ${promoCode} не действует для текущей суммы`}
+                    </span>
+                    <button type="button" className="btn btn-link btn-sm" onClick={removePromo}>
+                      Убрать
+                    </button>
+                  </div>
+                )}
+                <p className="promo-hint">
+                  Попробуйте: {Object.values(PROMO_CODES).map((item) => item.code).join(', ')}.
+                </p>
+              </div>
+
+              <div className="bonus-box">
+                <label className="bonus-toggle" htmlFor="use-bonuses">
+                  <input
+                    id="use-bonuses"
+                    type="checkbox"
+                    checked={useBonuses}
+                    onChange={(event) => toggleBonuses(event.target.checked)}
+                    disabled={bonusBalance <= 0}
+                  />
+                  <span>
+                    Списать бонусы <strong>−{formatPrice(bonusUsed)}</strong>
+                  </span>
+                </label>
+                <p className="promo-hint mb-0">
+                  Баланс: {formatPrice(bonusBalance)}. Можно списать до {formatPrice(maxBonus)}.
+                  За заказ начислим {formatPrice(bonusEarned)} бонусов.
+                </p>
+              </div>
+
               <Link className="btn btn-primary w-100 mt-3" to="/order">Перейти к оформлению</Link>
               <button type="button" className="btn btn-outline-secondary w-100 mt-2" onClick={clearCart}>
                 Очистить корзину

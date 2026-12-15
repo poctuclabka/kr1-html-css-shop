@@ -9,6 +9,8 @@ import CartPage from './pages/CartPage.jsx';
 import OrderPage from './pages/OrderPage.jsx';
 import ContactsPage from './pages/ContactsPage.jsx';
 import StoryPage from './pages/StoryPage.jsx';
+import FavoritesPage from './pages/FavoritesPage.jsx';
+import AccountPage from './pages/AccountPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -25,6 +27,8 @@ export default function App() {
             <Route path="order" element={<OrderPage />} />
             <Route path="contacts" element={<ContactsPage />} />
             <Route path="stories/:slug" element={<StoryPage />} />
+            <Route path="favorites" element={<FavoritesPage />} />
+            <Route path="account" element={<AccountPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>

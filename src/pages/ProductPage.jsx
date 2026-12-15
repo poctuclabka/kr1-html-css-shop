@@ -162,7 +162,7 @@ function QuickOrderModal({ open, onClose, product, quantity }) {
 export default function ProductPage() {
   const { slug } = useParams();
   const product = productBySlug.get(slug);
-  const { addToCart, addRecent, showToast } = useShop();
+  const { addToCart, addRecent, showToast, favorites, toggleFavorite } = useShop();
   const navigate = useNavigate();
   const [quantity, setQuantity] = useState(1);
   const [quickOpen, setQuickOpen] = useState(false);
@@ -195,6 +195,7 @@ export default function ProductPage() {
     );
   }
 
+  const isFavorite = favorites.includes(product.slug);
   const reviewAverage = reviews.length
     ? reviews.reduce((sum, review) => sum + Number(review.rating), 0) / reviews.length
     : 0;
@@ -272,6 +273,15 @@ export default function ProductPage() {
               <span className="product-info__category">
                 {categoryEmoji[product.categorySlug]} {product.category} · {product.type}
               </span>
+              <button
+                type="button"
+                className={`product-favorite${isFavorite ? ' is-active' : ''}`}
+                aria-pressed={isFavorite}
+                onClick={() => toggleFavorite(product.slug)}
+              >
+                <span aria-hidden="true">{isFavorite ? '♥' : '♡'}</span>
+                {isFavorite ? ' В избранном' : ' В избранное'}
+              </button>
               <h1 className="product-info__title">{product.name}</h1>
               <div className="product-info__rating">
                 <Stars rating={reviewAverage} label={`Рейтинг ${reviewAverage.toFixed(1)} из 5`} />
